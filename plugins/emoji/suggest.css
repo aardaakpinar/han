@@ -1,0 +1,4 @@
+.emoji-suggest { display: flex; flex-wrap: wrap; gap: .25rem; padding: .4rem; border-top: 1px solid var(--line); background: var(--surface); }
+.emoji-suggest[hidden] { display: none; }
+.emoji-suggest button { font: inherit; font-size: .85rem; padding: .25rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--text); cursor: pointer; }
+.emoji-suggest button.active, .emoji-suggest button:hover { background: var(--hover); border-color: var(--line-strong); }

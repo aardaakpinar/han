@@ -285,7 +285,9 @@ input.switch:focus-visible {
 	font-size: 0.87em;
 	font-weight: 500;
 	white-space: nowrap;
-	transition: background 0.15s var(--ease), color 0.15s var(--ease);
+	transition:
+		background 0.15s var(--ease),
+		color 0.15s var(--ease);
 }
 
 .segmented label:hover span {
@@ -294,7 +296,9 @@ input.switch:focus-visible {
 
 .segmented input:checked + span {
 	background: var(--surface);
-	box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.08);
+	box-shadow:
+		0 0 0 1px var(--line),
+		0 1px 2px rgb(0 0 0 / 0.08);
 	color: var(--text);
 }
 
@@ -334,7 +338,9 @@ input.switch:focus-visible {
 	border: 2px solid var(--bg);
 	border-radius: 50%;
 	box-shadow: 0 0 0 1px var(--line-strong);
-	transition: box-shadow 0.15s var(--ease), transform 0.15s var(--ease);
+	transition:
+		box-shadow 0.15s var(--ease),
+		transform 0.15s var(--ease);
 }
 
 .swatch:hover > span {
@@ -350,13 +356,27 @@ input.switch:focus-visible {
 	outline-offset: 3px;
 }
 
-.swatch-zinc > span { background: light-dark(#18181b, #fafafa); }
-.swatch-blue > span { background: light-dark(#2563eb, #6aa4ff); }
-.swatch-violet > span { background: light-dark(#7c3aed, #a78bfa); }
-.swatch-emerald > span { background: light-dark(#059669, #34d399); }
-.swatch-amber > span { background: light-dark(#d97706, #fbbf24); }
-.swatch-rose > span { background: light-dark(#e11d48, #fb7185); }
-.swatch-cyan > span { background: light-dark(#0891b2, #22d3ee); }
+.swatch-zinc > span {
+	background: light-dark(#18181b, #fafafa);
+}
+.swatch-blue > span {
+	background: light-dark(#2563eb, #6aa4ff);
+}
+.swatch-violet > span {
+	background: light-dark(#7c3aed, #a78bfa);
+}
+.swatch-emerald > span {
+	background: light-dark(#059669, #34d399);
+}
+.swatch-amber > span {
+	background: light-dark(#d97706, #fbbf24);
+}
+.swatch-rose > span {
+	background: light-dark(#e11d48, #fb7185);
+}
+.swatch-cyan > span {
+	background: light-dark(#0891b2, #22d3ee);
+}
 .swatch-custom > span {
 	background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #f43f5e);
 }

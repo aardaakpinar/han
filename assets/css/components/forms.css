@@ -44,7 +44,10 @@ textarea {
 	font-family: var(--font);
 	font-size: 0.93em;
 	outline: none;
-	transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease);
+	transition:
+		border-color 0.15s var(--ease),
+		box-shadow 0.15s var(--ease),
+		background 0.15s var(--ease);
 }
 
 input::placeholder,
@@ -155,7 +158,10 @@ input[type="color"]::-moz-color-swatch {
 	text-align: left;
 	outline: none;
 	cursor: pointer;
-	transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), background 0.15s var(--ease);
+	transition:
+		border-color 0.15s var(--ease),
+		box-shadow 0.15s var(--ease),
+		background 0.15s var(--ease);
 }
 
 .select-trigger:hover {
@@ -364,7 +370,9 @@ input[type="color"]::-moz-color-swatch {
 	border: 1px solid var(--line-strong);
 	border-radius: var(--r);
 	background: var(--surface);
-	transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+	transition:
+		border-color 0.15s var(--ease),
+		box-shadow 0.15s var(--ease);
 }
 
 .editor:focus-within {

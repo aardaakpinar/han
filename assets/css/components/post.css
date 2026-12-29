@@ -292,11 +292,22 @@
 	color: var(--text);
 }
 
-.tok-c { color: var(--code-comment); font-style: italic; }
-.tok-k { color: var(--code-keyword); }
-.tok-s { color: var(--code-string); }
-.tok-v { color: var(--code-variable); }
-.tok-n { color: var(--code-number); }
+.tok-c {
+	color: var(--code-comment);
+	font-style: italic;
+}
+.tok-k {
+	color: var(--code-keyword);
+}
+.tok-s {
+	color: var(--code-string);
+}
+.tok-v {
+	color: var(--code-variable);
+}
+.tok-n {
+	color: var(--code-number);
+}
 
 /* Post actions */
 .post-footer {

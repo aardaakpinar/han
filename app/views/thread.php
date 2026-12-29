@@ -109,8 +109,9 @@ $pageQuery = $page > 1 ? '?page=' . (int)$page : '';
             <span class="post-number">#1</span>
         </div>
 
-        <?= Plugins::render('thread_meta', $thread) ?>
-        <div class="post-body" id="thread-text"><?= Plugins::filter('post_html', render_markdown($thread['body'])) ?></div>
+        <div class="post-body" id="thread-text">
+        <?= Plugins::render('thread_meta', $thread) ?>    
+        <?= Plugins::filter('post_html', render_markdown($thread['body'])) ?></div>
 
         <?php if ($canEditThread): ?>
         <form method="post" action="<?= e(url('thread/' . (int)$id)) ?>" class="edit-form<?= $editingThread ? ' open' : '' ?>" id="edit-thread">
