@@ -71,6 +71,13 @@ function current_user(): ?array
         return $cached;
     }
 
+    // Parola değişince diğer oturumlar düşer.
+    $full = User::findFullById((int)$_SESSION['user_id']);
+    if (!$full || !hash_equals(hash('sha256', $full['password_hash']), (string)($_SESSION['pw'] ?? ''))) {
+        unset($_SESSION['user_id'], $_SESSION['pw']);
+        return $cached = remember_me_login();
+    }
+
     $cached = User::findPublic((int)$_SESSION['user_id']);
     return $cached;
 }
@@ -79,6 +86,25 @@ function current_user(): ?array
 
 const REMEMBER_ME_COOKIE = 'FORUM_REMEMBER';
 const REMEMBER_ME_TTL = 2592000; // 30 gün
+
+function client_ip(): string
+{
+    // TRUST_PROXY açıkken proxy'nin eklediği son adres kullanılır; öncekiler taklit edilebilir.
+    if (filter_var(getenv('TRUST_PROXY') ?: '0', FILTER_VALIDATE_BOOLEAN)) {
+        $parts = explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+        $ip = trim((string)end($parts));
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+    return (string)($_SERVER['REMOTE_ADDR'] ?? '');
+}
+
+function session_bind_user(int $userId): void
+{
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['pw'] = hash('sha256', (string)(User::findFullById($userId)['password_hash'] ?? ''));
+}
 
 function remember_me_https(): bool
 {
@@ -193,7 +219,7 @@ function remember_me_login(): ?array
     if (!headers_sent()) {
         session_regenerate_id(true);
     }
-    $_SESSION['user_id'] = (int)$user['id'];
+    session_bind_user((int)$user['id']);
 
     return $user;
 }
@@ -309,11 +335,6 @@ function can_edit_content(?array $user, int $ownerId, int $createdAt): bool
     return $window === 0 || (time() - $createdAt) <= $window * 60;
 }
 
-function is_locked(array $u): bool
-{
-    return (int)$u['locked_until'] > time();
-}
-
 function str_len_safe(string $s): int
 {
     return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
@@ -391,7 +412,7 @@ function render_inline(string $text): string
  * Blok seviyesinde markdown: paragraf, başlık, liste, alıntı, ayraç.
  * Girdi escape edilmiştir; kod blokları yer tutucu ile korunur.
  */
-function render_blocks(string $text): string
+function render_blocks(string $text, int $depth = 0): string
 {
     $lines = preg_split('/\r\n|\r|\n/', $text);
     $out = '';
@@ -417,7 +438,7 @@ function render_blocks(string $text): string
         }
 
         // Kod bloğu yer tutucusu (tek başına satır)
-        if (preg_match('/^%%CODEBLOCK\d+%%$/', $trim)) {
+        if (preg_match('/^%%CODEBLOCK[0-9a-f]{16}_\d+%%$/', $trim)) {
             $flush();
             $out .= $trim;
             $i++;
@@ -442,14 +463,14 @@ function render_blocks(string $text): string
         }
 
         // Alıntı (> ...) — e() sonrası ">" => "&gt;"
-        if (preg_match('/^&gt;\s?/', $trim)) {
+        if ($depth < 8 && preg_match('/^&gt;\s?/', $trim)) {
             $flush();
             $buf = [];
             while ($i < $n && preg_match('/^\s*&gt;\s?(.*)$/', $lines[$i], $m)) {
                 $buf[] = $m[1];
                 $i++;
             }
-            $out .= '<blockquote>' . render_blocks(implode("\n", $buf)) . '</blockquote>';
+            $out .= '<blockquote>' . render_blocks(implode("\n", $buf), $depth + 1) . '</blockquote>';
             continue;
         }
 
@@ -491,8 +512,9 @@ function render_markdown(string $text): string
     $text = e($text);
 
     // ``` çitli kod blokları
+    $nonce = bin2hex(random_bytes(8)); // kullanıcı yer tutucuyu taklit edemesin
     $code_blocks = [];
-    $text = preg_replace_callback('/```(.*?)```/s', static function ($m) use (&$code_blocks) {
+    $text = preg_replace_callback('/```(.*?)```/s', static function ($m) use (&$code_blocks, $nonce) {
         $idx = count($code_blocks);
         $code = $m[1];
         $lang = '';
@@ -505,24 +527,24 @@ function render_markdown(string $text): string
         $code = rtrim($code);
         $attr = $lang !== '' ? ' data-lang="' . $lang . '"' : '';
         $code_blocks[$idx] = '<pre' . $attr . '><code>' . $code . '</code></pre>';
-        return "\n\n%%CODEBLOCK" . $idx . "%%\n\n";
+        return "\n\n%%CODEBLOCK" . $nonce . "_" . $idx . "%%\n\n";
     }, $text);
 
     // `satır içi kod`
     $inline_codes = [];
-    $text = preg_replace_callback('/`([^`\n]+)`/', static function ($m) use (&$inline_codes) {
+    $text = preg_replace_callback('/`([^`\n]+)`/', static function ($m) use (&$inline_codes, $nonce) {
         $idx = count($inline_codes);
         $inline_codes[$idx] = '<code>' . $m[1] . '</code>';
-        return '%%INLINECODE' . $idx . '%%';
+        return '%%INLINECODE' . $nonce . '_' . $idx . '%%';
     }, $text);
 
     $out = render_blocks($text);
 
     foreach ($inline_codes as $i => $html) {
-        $out = str_replace('%%INLINECODE' . $i . '%%', $html, $out);
+        $out = str_replace('%%INLINECODE' . $nonce . '_' . $i . '%%', $html, $out);
     }
     foreach ($code_blocks as $i => $html) {
-        $out = str_replace('%%CODEBLOCK' . $i . '%%', $html, $out);
+        $out = str_replace('%%CODEBLOCK' . $nonce . '_' . $i . '%%', $html, $out);
     }
 
     return $out;

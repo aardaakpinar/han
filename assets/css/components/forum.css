@@ -1,0 +1,10 @@
+/* Member directory, plugins */
+.member-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.member-list li { display: grid; grid-template-columns: auto 1fr 6rem 6rem; align-items: center; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.member-list small { display: block; color: var(--text-3); }
+.member-list li > span:not(.avatar) { color: var(--text-2); font-size: .85rem; text-align: right; }
+@media (max-width: 34rem) { .member-list li { grid-template-columns: auto 1fr auto; } .member-list li > span:last-child { display: none; } }
+.plugin-list { list-style: none; margin: 0; padding: 0; }
+.plugin-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.plugin-list p, .plugin-list small, .reading-time { color: var(--text-2); font-size: .85rem; }
+.copy-code { float: right; margin: 0 0 .5rem .5rem; font: inherit; font-size: .75rem; cursor: pointer; }

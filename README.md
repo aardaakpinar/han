@@ -211,7 +211,7 @@ docker compose down
 
     ```sql
     CREATE DATABASE forum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-    CREATE USER 'forum'@'localhost' IDENTIFIED BY 'str0ng-p4ssw@rd';
+    CREATE USER 'forum'@'localhost' IDENTIFIED BY 'CHANGE-ME';
     GRANT ALL PRIVILEGES ON forum.* TO 'forum'@'localhost';
     FLUSH PRIVILEGES;
     ```
@@ -245,7 +245,7 @@ The application reads its configuration from system environment variables in `co
 | `DB_PORT`       | Database server port                                       | `3306`                             | `3306`               |
 | `DB_NAME`       | Database name                                              | `forum`                            | `forum_production`   |
 | `DB_USER`       | Database username                                          | `forum`                            | `db_user`            |
-| `DB_PASS`       | Database password                                          | `str0ng-p4ssw@rd`                  | `SecretP@ssw0rd!`    |
+| `DB_PASS`       | Database password (required, no default)                   | none                                     | `SecretP@ssw0rd!`    |
 | `FORUM_NAME`    | Display name of the forum                                  | `Han`                              | `DevCommunity`       |
 | `FORUM_TAGLINE` | Subtitle displayed in header                               | `A community for open discussion.` | `Code, Learn, Share` |
 | `TRUST_PROXY`   | Trust `X-Forwarded-Proto` from a reverse proxy (`1` / `0`) | `0`                                | `1`                  |

@@ -187,6 +187,12 @@ final class ThreadController extends Controller
                     $this->redirect(url('thread/' . $id));
                     break;
 
+                case 'save':
+                case 'unsave':
+                    Bookmark::set((int)$user['id'], $id, $action === 'save');
+                    $this->redirect(url('thread/' . $id));
+                    break;
+
                 case 'reply':
                 default:
                     $this->handleReply($user, $thread, $id, $errors);
@@ -272,6 +278,11 @@ final class ThreadController extends Controller
         array $user,
         int $threadId
     ): void {
+        $target = Post::find((int)($_POST['post_id'] ?? 0));
+        if ($target && (int)$target['thread_id'] !== $threadId) {
+            $this->notFound('Post not found.');
+        }
+
         $postId = (int)($_POST['post_id'] ?? 0);
 
         if (!$postId) {
@@ -302,6 +313,10 @@ final class ThreadController extends Controller
         array &$errors,
         bool &$editingThread
     ): void {
+        if ((int)(Thread::find($id)['locked'] ?? 0) === 1 && !$this->isAdmin($user)) {
+            $this->forbidden('This thread is locked.');
+        }
+
         if (!$this->ownsOrAdmin($user, (int)$thread['user_id'])) {
             $this->forbidden();
         }
@@ -338,6 +353,14 @@ final class ThreadController extends Controller
         array &$errors,
         ?int &$editPostError
     ): void {
+        $target = Post::find((int)($_POST['post_id'] ?? 0));
+        if ($target && (int)$target['thread_id'] !== $threadId) {
+            $this->notFound('Post not found.');
+        }
+        if ((int)(Thread::find($threadId)['locked'] ?? 0) === 1 && !$this->isAdmin($user)) {
+            $this->forbidden('This thread is locked.');
+        }
+
         $postId = (int)($_POST['post_id'] ?? 0);
         $newBody = trim((string)($_POST['body'] ?? ''));
 

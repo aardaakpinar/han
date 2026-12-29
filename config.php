@@ -24,7 +24,7 @@ define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
 define('DB_PORT', getenv('DB_PORT') ?: '3306');
 define('DB_NAME', getenv('DB_NAME') ?: 'forum');
 define('DB_USER', getenv('DB_USER') ?: 'forum');
-define('DB_PASS', getenv('DB_PASS') ?: 'str0ng-p4ssw@rd');
+define('DB_PASS', getenv('DB_PASS') ?: '');
 
 // ---- HTTPS algılama ----
 // Ters proxy (Nginx, Cloudflare, ALB, vb.) arkasında TLS sonlandırılıyorsa
@@ -156,3 +156,7 @@ require __DIR__ . '/app/core/Router.php';
 // ---- Şema: tabloları idempotent biçimde oluşturur / yükseltir ----
 require __DIR__ . '/app/core/schema.php';
 forum_migrate($pdo);
+
+// ---- Etkin eklentiler ----
+require __DIR__ . '/app/core/Plugins.php';
+Plugins::boot(__DIR__ . '/plugins');

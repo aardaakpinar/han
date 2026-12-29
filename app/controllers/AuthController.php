@@ -14,43 +14,48 @@ final class AuthController extends Controller
         }
 
         $errors = [];
-        $username = '';
+        $email = '';
 
         if ($this->isPost()) {
             $this->verifyCsrf();
-            $username = trim((string)($_POST['username'] ?? ''));
+            $email = trim((string)($_POST['email'] ?? ''));
             $password = (string)($_POST['password'] ?? '');
 
-            $user = User::findFullByUsername($username);
+            $user = User::findFullByEmail($email);
 
-            if ($user && is_locked($user)) {
-                $errors[] = 'Your account has been temporarily locked due to too many failed attempts. Please try again later.';
+            // Sınır IP + hesap başınadır; başkası hesabınızı kilitleyemez.
+            $ip = client_ip();
+            $max = max(1, (int)site_setting('login_max_attempts'));
+            $window = max(1, (int)site_setting('lockout_minutes')) * 60;
+            $pairKey = 'login:' . $ip . '|' . ($user ? $user['id'] : mb_strtolower($email));
+            $ipKey = 'login-ip:' . $ip;
+
+            if (!RateLimit::attempt($ipKey, $max * 4, $window) || !RateLimit::attempt($pairKey, $max, $window)) {
+                $errors[] = 'Too many attempts. Please try again later.';
             } elseif ($user && password_verify($password, $user['password_hash'])) {
-                User::resetFailedAttempts((int)$user['id']);
-
+                RateLimit::clear($pairKey);
+                RateLimit::refund($ipKey);
                 session_regenerate_id(true);
-                $_SESSION['user_id'] = (int)$user['id'];
+                session_bind_user((int)$user['id']);
 
                 if (!empty($_POST['remember'])) {
                     remember_me_issue((int)$user['id']);
                 } else {
-                    // Bu tarayıcıda daha önce kalmış bir anahtar varsa temizle
                     remember_me_forget();
                 }
-
                 $this->redirect('/');
             } else {
-                if ($user) {
-                    User::recordFailedAttempt($user);
+                if (!$user) {
+                    password_hash($password, PASSWORD_DEFAULT); // yanıt süresi eşit kalsın
                 }
                 usleep(300000);
-                $errors[] = 'Invalid username or password.';
+                $errors[] = 'Invalid email or password.';
             }
         }
 
         return [
             'errors'   => $errors,
-            'username' => $username,
+            'email'    => $email,
         ];
     }
 
@@ -84,8 +89,17 @@ final class AuthController extends Controller
             if ($err = validate_password($password)) $errors[] = $err;
             if ($password !== $password2)            $errors[] = 'The passwords do not match.';
 
+            if (!$errors && !RateLimit::attempt('register:' . client_ip(), 10, 3600)) {
+                $errors[] = 'Too many attempts. Please try again later.';
+            }
+
+            // Kullanıcı adları herkese açık; e-posta gizli kalır.
+            if (!$errors && User::findPublicByUsername($username)) {
+                $errors[] = 'This username is taken. Please choose another one.';
+            }
+
             if (!$errors && User::existsByUsernameOrEmail($username, $email)) {
-                $errors[] = 'This username or email address is already registered.';
+                $errors[] = 'We could not create an account with these details. Try a different email address.';
             }
 
             if (!$errors) {
@@ -94,11 +108,11 @@ final class AuthController extends Controller
                     $newId = User::create($username, $email, $hash);
 
                     session_regenerate_id(true);
-                    $_SESSION['user_id'] = $newId;
+                    session_bind_user($newId);
                     $this->redirect(url());
                 } catch (PDOException $ex) {
                     error_log('Register insert error: ' . $ex->getMessage());
-                    $errors[] = 'This username or email address is already registered.';
+                    $errors[] = 'We could not create an account with these details. Try a different email address.';
                 }
             }
         }

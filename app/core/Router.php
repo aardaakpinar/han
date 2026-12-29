@@ -15,6 +15,7 @@ final class Router
         'search'        => ['controller' => SearchController::class,       'method' => 'search',   'view' => 'search'],
         'settings'      => ['controller' => SettingsController::class,     'method' => 'index',    'view' => 'settings'],
         'notifications' => ['controller' => NotificationController::class, 'method' => 'index',    'view' => 'notifications'],
+        'members'       => ['controller' => MemberController::class,       'method' => 'index',    'view' => 'members'],
         'admin'         => ['controller' => AdminController::class,        'method' => 'index',    'view' => 'admin'],
     ];
 
@@ -64,7 +65,8 @@ final class Router
         $routeName = self::resolveRouteName();
         $route = self::$routes[$routeName] ?? null;
 
-        if ($route === null) {
+        $pluginPage = $route === null ? Plugins::page($routeName) : null;
+        if ($route === null && $pluginPage === null) {
             self::renderNotFound();
             return;
         }
@@ -80,6 +82,11 @@ final class Router
         // Yalnızca üyeler: misafirler giriş sayfasına yönlendirilir
         if (site_setting('require_login_to_read') && !$viewer && !in_array($routeName, ['login', 'register', 'logout'], true)) {
             redirect(url('login'));
+        }
+
+        if ($pluginPage !== null) {
+            require __DIR__ . '/../views/plugin_page.php';
+            return;
         }
 
         $controllerClass = $route['controller'];

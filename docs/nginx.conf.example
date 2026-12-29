@@ -1,0 +1,32 @@
+server {
+    listen 80;
+    server_name forum.example.com;
+    root /var/www/html;
+    server_tokens off;
+    client_max_body_size 3m;
+
+    # Uygulama kodu, gizli dosyalar ve hassas uzantılar
+    location ~* ^/(app|includes|docs)(/|$) { return 403; }
+    location ~ /\.(?!well-known/) { return 403; }
+    location ~* \.(md|sql|bak|backup|log|ini|dist|lock|sh|ya?ml)$ { return 403; }
+    location ~* ^/(Dockerfile|LICENSE|VERSION|Makefile)$ { return 403; }
+
+    # Yüklemeler ve eklenti klasöründe PHP çalışmaz
+    location ~* ^/(assets/uploads|plugins)/.*\.(php\d?|phtml|phar)$ { return 403; }
+
+    location ~* \.svg$ {
+        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox" always;
+        add_header X-Content-Type-Options nosniff always;
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location / { try_files $uri /index.php$is_args$args; }
+
+    # Yalnızca giriş dosyası çalıştırılır
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass 127.0.0.1:9000;
+    }
+    location ~* \.php$ { return 403; }
+}

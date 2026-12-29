@@ -5,6 +5,7 @@
     <a class="tab<?= $tab === 'overview' ? ' active' : '' ?>" href="<?= e(url('admin')) ?>"><i data-lucide="layout-dashboard"></i>Overview</a>
     <a class="tab<?= $tab === 'categories' ? ' active' : '' ?>" href="<?= e(url('admin?tab=categories')) ?>"><i data-lucide="folder"></i>Categories</a>
     <a class="tab<?= $tab === 'members' ? ' active' : '' ?>" href="<?= e(url('admin?tab=members')) ?>"><i data-lucide="users"></i>Members</a>
+    <a class="tab<?= $tab === 'plugins' ? ' active' : '' ?>" href="<?= e(url('admin?tab=plugins')) ?>"><i data-lucide="puzzle"></i>Plugins</a>
     <a class="tab<?= $tab === 'settings' ? ' active' : '' ?>" href="<?= e(url('admin?tab=settings')) ?>"><i data-lucide="settings"></i>Settings</a>
 </div>
 
@@ -59,6 +60,22 @@
     <?php else: ?>
         <p class="empty">No threads yet.</p>
     <?php endif; ?>
+
+<?php elseif ($tab === 'plugins'): ?>
+    <p class="lead">Add a folder under <code>plugins/</code>, then enable it here. Plugins run with full server access, so only install code you trust.</p>
+    <ul class="plugin-list">
+        <?php foreach (Plugins::all() as $slug => $p): ?>
+        <li>
+            <div><strong><?= e($p['name']) ?></strong> <small><?= e($p['version']) ?></small><p><?= e($p['description']) ?></p></div>
+            <form method="post" action="<?= e(url('admin?tab=plugins')) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="plugin_toggle">
+                <input type="hidden" name="slug" value="<?= e($slug) ?>">
+                <button class="btn <?= $p['enabled'] ? 'btn-secondary' : 'btn-primary' ?> btn-sm" name="enable" value="<?= $p['enabled'] ? '0' : '1' ?>"><?= $p['enabled'] ? 'Disable' : 'Enable' ?></button>
+            </form>
+        </li>
+        <?php endforeach; ?>
+    </ul>
 
 <?php elseif ($tab === 'categories'): ?>
     <form method="post" action="<?= e(url('admin?tab=categories')) ?>" class="card cat-create">

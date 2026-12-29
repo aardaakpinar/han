@@ -1,0 +1,34 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads
+/assets/uploads/*
+!/assets/uploads/.gitkeep
+
+# PHP and application caches/logs
+/vendor/
+/cache/
+/tmp/
+*.log
+*.tmp
+
+# Docker local overrides
+docker-compose.override.yml
+docker-compose.*.override.yml
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Backup and swap files
+*~
+*.bak
+*.swp
+*.swo

@@ -63,6 +63,10 @@ final class Thread
             $join .= ' JOIN thread_follows tf ON tf.thread_id = t.id AND tf.user_id = ?';
             $joinParams[] = (int)$opts['follower_id'];
         }
+        if (!empty($opts['bookmarker_id'])) {
+            $join .= ' JOIN bookmarks bm ON bm.thread_id = t.id AND bm.user_id = ?';
+            $joinParams[] = (int)$opts['bookmarker_id'];
+        }
         if (!empty($opts['unanswered'])) {
             $where[] = 'NOT EXISTS (SELECT 1 FROM posts px WHERE px.thread_id = t.id)';
         }

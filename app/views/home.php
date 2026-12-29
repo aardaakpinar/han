@@ -78,6 +78,9 @@ $__hasCategoryNav = $categories && $__catZone !== 'off';
             <?php if ($user): ?>
                 <a class="chip<?= $filter === 'following' ? ' active' : '' ?>" href="<?= e($link(['filter' => 'following', 'page' => null])) ?>"><i data-lucide="bell"></i>Following</a>
             <?php endif; ?>
+            <?php if ($user): ?>
+                <a class="chip<?= $filter === 'saved' ? ' active' : '' ?>" href="<?= e($link(['filter' => 'saved', 'page' => null])) ?>"><i data-lucide="bookmark"></i>Saved</a>
+            <?php endif; ?>
             <?php if ($__hasCategoryNav): ?>
             <div class="dropdown" data-dropdown>
                 <button type="button" class="chip chip-dropdown<?= $category ? ' active' : '' ?>" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle>

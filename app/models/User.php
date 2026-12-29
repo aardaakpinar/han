@@ -27,10 +27,10 @@ final class User
         return $user ?: null;
     }
 
-    public static function findFullByUsername(string $username): ?array
+    public static function findFullByEmail(string $email): ?array
     {
-        $stmt = Database::get()->prepare('SELECT * FROM users WHERE username = ?');
-        $stmt->execute([$username]);
+        $stmt = Database::get()->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->execute([$email]);
         $user = $stmt->fetch();
         return $user ?: null;
     }
@@ -58,15 +58,6 @@ final class User
     {
         $stmt = Database::get()->prepare('UPDATE users SET failed_attempts = 0, locked_until = 0 WHERE id = ?');
         $stmt->execute([$id]);
-    }
-
-    public static function recordFailedAttempt(array $user): void
-    {
-        $attempts = (int)$user['failed_attempts'] + 1;
-        $maxAttempts = (int)site_setting('login_max_attempts');
-        $lockedUntil = $attempts >= $maxAttempts ? time() + (int)site_setting('lockout_minutes') * 60 : 0;
-        $stmt = Database::get()->prepare('UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?');
-        $stmt->execute([$attempts, $lockedUntil, $user['id']]);
     }
 
     public static function updatePassword(int $id, string $passwordHash): void

@@ -145,6 +145,7 @@ final class SettingsController extends Controller
             User::updatePassword((int)$user['id'], $hash);
             // Parola değişince tüm kalıcı oturum anahtarlarını geçersiz kıl
             RememberToken::deleteAllForUser((int)$user['id']);
+            session_bind_user((int)$user['id']);
             remember_me_clear_cookie();
             session_regenerate_id(true);
             $success = 'Your password has been updated.';

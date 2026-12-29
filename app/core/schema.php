@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   yalnızca gerektiğinde çalışır, her istekte ALTER denenmez).
  */
 
-const FORUM_SCHEMA_VERSION = 7;
+const FORUM_SCHEMA_VERSION = 10;
 
 function ensure_column(PDO $pdo, string $table, string $column, string $definition): void
 {
@@ -228,6 +228,31 @@ function forum_migrate(PDO $pdo): void
     // ---- v7: marka adı varsayılanı "han" ----
     // Yalnızca eski varsayılan ad ("Forum") korunmuşsa güncelle; özel adlara dokunma.
     $pdo->exec("UPDATE site_settings SET setting_value = 'han' WHERE setting_key = 'name' AND setting_value = 'Forum'");
+
+    // ---- v8: kaydedilen konular ----
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS bookmarks (
+        user_id INT UNSIGNED NOT NULL,
+        thread_id INT UNSIGNED NOT NULL,
+        created_at INT NOT NULL,
+        PRIMARY KEY (user_id, thread_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE CASCADE
+    ) $opts");
+
+    // ---- v9: eklentiler ----
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS plugins (
+        slug VARCHAR(64) NOT NULL PRIMARY KEY
+    ) $opts");
+
+    // ---- v10: deneme sınırı ----
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS rate_limits (
+        k CHAR(64) NOT NULL PRIMARY KEY,
+        hits INT UNSIGNED NOT NULL,
+        reset_at INT NOT NULL
+    ) $opts");
 
     // ---- sürüm kaydı ----
     $pdo->exec("

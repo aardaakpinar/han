@@ -13,8 +13,8 @@
     <form method="post" class="form" novalidate>
         <?= csrf_field() ?>
         <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" value="<?= e($username) ?>" maxlength="20" required autocomplete="username" autofocus>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" maxlength="190" required autocomplete="username" autofocus>
         </div>
         <div class="form-group">
             <label for="password">Password</label>

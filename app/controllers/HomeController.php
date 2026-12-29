@@ -33,7 +33,7 @@ final class HomeController extends Controller
         }
 
         $filter = (string)($_GET['filter'] ?? '');
-        if (!in_array($filter, ['following', 'mine', 'unanswered'], true) || (!$user && $filter !== 'unanswered')) {
+        if (!in_array($filter, ['following', 'saved', 'mine', 'unanswered'], true) || (!$user && $filter !== 'unanswered')) {
             $filter = '';
         }
 
@@ -42,6 +42,7 @@ final class HomeController extends Controller
             'category_id' => $category ? (int)$category['id'] : null,
             'user_id'     => $filter === 'mine' ? $userId : null,
             'follower_id' => $filter === 'following' ? $userId : null,
+            'bookmarker_id' => $filter === 'saved' ? $userId : null,
             'unanswered'  => $filter === 'unanswered',
             'sort'        => $sort,
             'page'        => (int)($_GET['page'] ?? 1),

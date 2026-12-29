@@ -41,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'logou
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <title><?= e($pageTitle ?? $__siteSettings['name']) ?></title>
+<script src="/assets/js/theme-init.js"></script>
+<script src="/assets/js/extras.js" defer></script>
+<?= Plugins::render('head') ?>
 <link rel="preload" href="/assets/fonts/inter-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/css/main.css">
 <?php if ($__accentCustom !== ''): ?>
@@ -77,6 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'logou
         </form>
 
         <div class="header-actions">
+            <?= Plugins::render('nav') ?>
+            <button type="button" class="icon-btn" aria-label="Switch light or dark theme" title="Switch theme" data-theme-toggle><i data-lucide="sun-moon"></i></button>
             <a href="<?= e(url('search')) ?>" class="icon-btn mobile-search-link" aria-label="Search" title="Search">
                 <i data-lucide="search"></i>
             </a>

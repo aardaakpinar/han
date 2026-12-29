@@ -29,6 +29,13 @@ $pageQuery = $page > 1 ? '?page=' . (int)$page : '';
         </h1>
         <?php if ($user): ?>
         <div class="thread-actions">
+            <?php $isSaved = Bookmark::has((int)$user['id'], (int)$id); ?>
+            <form method="post" action="<?= e(url('thread/' . (int)$id)) ?>" class="follow-form">
+                <?= csrf_field() ?>
+                <button type="submit" name="action" value="<?= $isSaved ? 'unsave' : 'save' ?>" class="follow-btn<?= $isSaved ? ' following' : '' ?>" aria-pressed="<?= $isSaved ? 'true' : 'false' ?>">
+                    <i data-lucide="bookmark"></i><?= $isSaved ? 'Saved' : 'Save' ?>
+                </button>
+            </form>
             <form method="post" action="<?= e(url('thread/' . (int)$id)) ?>" class="follow-form">
                 <?= csrf_field() ?>
                 <button type="submit" name="action" value="<?= $isFollowing ? 'unfollow' : 'follow' ?>" class="follow-btn<?= $isFollowing ? ' following' : '' ?>">
@@ -102,7 +109,8 @@ $pageQuery = $page > 1 ? '?page=' . (int)$page : '';
             <span class="post-number">#1</span>
         </div>
 
-        <div class="post-body" id="thread-text"><?= render_markdown($thread['body']) ?></div>
+        <?= Plugins::render('thread_meta', $thread) ?>
+        <div class="post-body" id="thread-text"><?= Plugins::filter('post_html', render_markdown($thread['body'])) ?></div>
 
         <?php if ($canEditThread): ?>
         <form method="post" action="<?= e(url('thread/' . (int)$id)) ?>" class="edit-form<?= $editingThread ? ' open' : '' ?>" id="edit-thread">
@@ -178,7 +186,7 @@ $pageQuery = $page > 1 ? '?page=' . (int)$page : '';
             <a class="post-number" href="#post-<?= $pid ?>" title="Permalink">#<?= (int)($offset + $idx + 2) ?></a>
         </div>
 
-        <div class="post-body" id="post-text-<?= $pid ?>"><?= render_markdown($p['body']) ?></div>
+        <div class="post-body" id="post-text-<?= $pid ?>"><?= Plugins::filter('post_html', render_markdown($p['body'])) ?></div>
 
         <?php if ($canEdit): ?>
         <form method="post" action="<?= e(url('thread/' . (int)$id) . $pageQuery) ?>" class="edit-form<?= $editPostError === $pid ? ' open' : '' ?>" id="edit-post-<?= $pid ?>">

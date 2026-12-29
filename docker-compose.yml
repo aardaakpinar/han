@@ -1,6 +1,6 @@
 services:
     web:
-        image: aardaakpinar/han:latest
+        image: han-local:dev
         build: .
         ports:
             - "8080:80"
@@ -11,7 +11,7 @@ services:
             DB_PORT: "3306"
             DB_NAME: forum
             DB_USER: forum
-            DB_PASS: ${DB_PASS:-str0ng-p4ssw@rd}
+            DB_PASS: ${DB_PASS:?Set DB_PASS in .env}
             FORUM_NAME: ${FORUM_NAME:-han}
         depends_on:
             db:
@@ -23,7 +23,7 @@ services:
         environment:
             MARIADB_DATABASE: forum
             MARIADB_USER: forum
-            MARIADB_PASSWORD: ${DB_PASS:-str0ng-p4ssw@rd}
+            MARIADB_PASSWORD: ${DB_PASS:?Set DB_PASS in .env}
             MARIADB_RANDOM_ROOT_PASSWORD: "1"
         volumes:
             - db_data:/var/lib/mysql

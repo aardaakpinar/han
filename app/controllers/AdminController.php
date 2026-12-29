@@ -15,7 +15,7 @@ final class AdminController extends Controller
         }
 
         $tab = (string)($_GET['tab'] ?? 'overview');
-        if (!in_array($tab, ['overview', 'categories', 'members', 'settings'], true)) {
+        if (!in_array($tab, ['overview', 'categories', 'members', 'plugins', 'settings'], true)) {
             $tab = 'overview';
         }
 
@@ -49,6 +49,11 @@ final class AdminController extends Controller
                 case 'member_delete':
                     $tab = 'members';
                     [$errors, $success] = $this->deleteMember($user);
+                    break;
+                case 'plugin_toggle':
+                    $tab = 'plugins';
+                    Plugins::setEnabled((string)($_POST['slug'] ?? ''), ($_POST['enable'] ?? '') === '1');
+                    $this->redirect(url('admin?tab=plugins')); // yeniden yüklemede hook'lar güncellenir
                     break;
                 case 'site_settings':
                     $tab = 'settings';
